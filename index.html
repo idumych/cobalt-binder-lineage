@@ -97,17 +97,27 @@ Jeff Hamilton, Adam Hampton, Joe Kloss, …
 Mathias Agopian, Trey Boudreau,
 Joe Onorato, Jason Parks, Jenny Tsai,
 Dianne Hackborn, …</div>
-<p>Right after it in the binary is a second, shorter list. It opens with Pierre Raynaud-Richard,
-Cyril Meurillon, Arve Hjønnevåg, George Hoffman, Mathias Agopian, Dianne Hackborn and
-Marco Nelissen, spells one name as <code>Jøe Onøråtø</code>, and ends with a joke in colour:</p>
+<p><span class="pill">in the code</span> <b><code>credits -B</code> prints a second, shorter list.</b>
+We ran it on the emulated T3 in a copy of the ROM that boots into the shell (section 6). It
+lists Pierre Raynaud-Richard, Cyril Meurillon, Arve Hjønnevåg, Manuel Petit de Gabriel, Jeff
+Hamilton, Joe Kloss, Christopher Tate, George Hoffman, Mathias Agopian, Trey Boudreau,
+<code>Jøe Onøråtø</code>, Jason Parks, Jenny Tsai, Dianne Hackborn and others, and nothing
+else.</p>
+<div class="gallery">
+  <figure class="wide"><img src="img/credits-B.png" width="320" height="480" style="max-width:320px" alt="The terminal output of credits -B: a list of names starting with Pierre Raynaud-Richard and Cyril Meurillon">
+    <figcaption><b><code>credits -B</code></b>, run in the Binder Shell on the emulated Tungsten T3.</figcaption></figure>
+</div>
+<p><span class="pill inf">reading</span> Many of these names are known Be engineers, so
+<code>-B</code> very likely stands for "Be": a roll of the people who came over from Be. The
+code doesn't say so in words.</p>
+<p>The binary holds one more paragraph after that list, which neither output prints. It ends
+with a joke in colour:</p>
 <div class="term"><span class="p">…</span>
 David Nagel, David Limp, Lamar Potts,
 Dory Yochum, Gabriele Schindler, Eric <span class="b">B</span><span class="r">e</span>nhamou,
 Larry Slotnick, Albert Wood.</div>
 <p><span class="pill inf">reading</span> The "Be" in Benhamou is picked out in blue and red, the
-colours of Be's logo. Many of the names in that short list are familiar from Be, Inc. A
-<code>-B</code> string sits just before its last lines. We haven't confirmed from the code what
-that option does.</p>
+colours of Be's logo.</p>
 
 <h2>2. Where the Binder came from</h2>
 <p class="kicker"><span class="pill">in the code</span> In PalmSource's own words, from the OpenBinder documentation (released 2005, MPL 1.1).</p>
