@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Palm OS Cobalt: what Be's engineers built next</title>
+<meta name="description" content="Palm OS Cobalt 6.1 (2004), taken apart: under the Palm compatibility layer sits a complete Be-style GUI framework built on the Binder, which came from BeIA at Be, Inc.">
+<style>
+  :root {
+    --ink: #1d1f23; --muted: #5b6270; --paper: #fbfaf7; --rule: #e3e0d8;
+    --be-yellow: #ffcb00; --cobalt: #00244a; --cobalt-2: #4a79a5; --code: #f1efe9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 -apple-system, "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 22px 80px; }
+  header.hero { background: linear-gradient(160deg, var(--cobalt-2), var(--cobalt)); color: #fff; }
+  header.hero .inner { max-width: 900px; margin: 0 auto; padding: 64px 22px 48px; }
+  .tab { display: inline-block; background: var(--be-yellow); color: #000; font-weight: 700;
+    padding: 4px 14px 3px; border: 1px solid #b38f00; border-bottom: 0; font-size: 14px; letter-spacing: .02em; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 18px 0 14px; }
+  .lede { font-size: 19px; max-width: 720px; color: #dfe8f3; margin: 0; }
+  h2 { font-size: 26px; margin: 56px 0 6px; }
+  h2 + .kicker { color: var(--muted); margin: 0 0 18px; }
+  p { margin: 0 0 14px; }
+  a { color: #0b5cad; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 3px; font-size: .9em;
+    font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+  blockquote { margin: 18px 0; padding: 12px 18px; border-left: 4px solid var(--be-yellow);
+    background: #fff; color: #333; }
+  .term { background: #101317; color: #d7dbe0; border-radius: 6px; padding: 18px 20px; overflow-x: auto;
+    font: 14px/1.5 "DejaVu Sans Mono", Menlo, Consolas, monospace; white-space: pre; }
+  .term .c { color: #6fd3e0; } .term .m { color: #d58ee8; } .term .g { color: #8be28b; font-weight: 700; }
+  .term .b { color: #6aa2ff; font-weight: 700; } .term .r { color: #ff6b6b; font-weight: 700; } .term .p { color: #8a93a0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 15.5px; background: #fff; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  th { background: #f3f1ec; font-weight: 600; }
+  td:first-child { width: 36%; color: #444; }
+  .stack { display: grid; gap: 6px; margin: 18px 0; font-size: 15px; }
+  .layer { padding: 10px 14px; border-radius: 5px; border: 1px solid; }
+  .layer b { display: block; }
+  .layer span { color: #444; }
+  .palm { background: #fff3d6; border-color: #e4c27a; border-style: dashed; }
+  .be { background: #e7eef7; border-color: #9fb6d1; }
+  .be.deep { background: #d7e3f1; }
+  .kernel { background: #eceae4; border-color: #cfcbc0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px; margin: 22px 0; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #c9c6bd;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08); background: #fff; display: block; }
+  figure.wide { grid-column: 1 / -1; }
+  figure.wide img { max-width: 640px; }
+  figcaption { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+  figcaption b { color: var(--ink); }
+  .note { font-size: 15px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 60px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px;
+    background: #eef3e8; color: #3d6b1f; border: 1px solid #c8dbb5; vertical-align: 2px; }
+  .pill.inf { background: #fbf0e0; color: #8a5a12; border-color: #ecd3a8; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="inner">
+  <span class="tab">Palm OS Cobalt 6.1 · 2004</span>
+  <h1>Under Palm OS Cobalt: what Be's engineers built next</h1>
+  <p class="lede">Palm OS Cobalt was announced in 2003, but no phone or handheld ever shipped with it. Under its Palm skin, the code shows a complete Be-style GUI framework, built by
+  people from Be, Inc. after Palm bought Be's technology in 2001.</p>
+</div></header>
+
+<main>
+
+<h2>The short version</h2>
+<p>Remove the layer that runs classic Palm forms and what remains is not a Palm OS. It's an
+object-oriented system with <code>BView</code>, <code>BWindow</code>, <code>BMenu</code> and
+<code>BScrollBar</code>, rebuilt around a component model called the <b>Binder</b>. It adds
+constraint-based layout, render streams composited by a separate server, skinnable widgets and a
+shell that scripts the whole system. The Binder's own documentation says it came from
+<b>BeIA</b>, Be's internet-appliance OS. Several of the people credited inside the code later
+took the Binder to Android.</p>
+<p>Facts below are marked <span class="pill">in the code</span> when they come straight from the
+binaries and <span class="pill inf">reading</span> when they're our interpretation.</p>
+
+<h2>1. A hidden credits roll</h2>
+<p class="kicker"><span class="pill">in the code</span> The Binder Shell (<code>bsh</code>) has a <code>credits</code> command.</p>
+<p>The simulator's <code>libbinder</code> registers a <code>credits</code> command
+(<code>usage: credits</code>, "They did it all for you.") in <code>/packages/bin/</code>. It
+prints, in ANSI colour, who produced Cobalt and a section for each engineering group. Here's
+the start of the engineering part:</p>
+<div class="term"><span class="m">Each line of code carefully crafted by...</span>
+<span class="g">Engineering</span>, Larry Slotnick and
+Pierre Raynaud-Richard.
+…
+<span class="c">Core Technology</span>, Cyril Meurillon:
+Arve Hjønnevåg, Ricardo Lagos,
+Manuel Petit de Gabriel, Mike Chen, Justin Morey,
+Jeff Hamilton, Adam Hampton, Joe Kloss, …
+<span class="c">Applications &amp; Services</span>, George Hoffman:
+Mathias Agopian, Trey Boudreau,
+Joe Onorato, Jason Parks, Jenny Tsai,
+Dianne Hackborn, …</div>
+<p>Right after it in the binary is a second, shorter list. It opens with Pierre Raynaud-Richard,
+Cyril Meurillon, Arve Hjønnevåg, George Hoffman, Mathias Agopian, Dianne Hackborn and
+Marco Nelissen, spells one name as <code>Jøe Onøråtø</code>, and ends with a joke in colour:</p>
+<div class="term"><span class="p">…</span>
+David Nagel, David Limp, Lamar Potts,
+Dory Yochum, Gabriele Schindler, Eric <span class="b">B</span><span class="r">e</span>nhamou,
+Larry Slotnick, Albert Wood.</div>
+<p><span class="pill inf">reading</span> The "Be" in Benhamou is picked out in blue and red, the
+colours of Be's logo. Many of the names in that short list are familiar from Be, Inc. A
+<code>-B</code> string sits just before its last lines. We haven't confirmed from the code what
+that option does.</p>
+
+<h2>2. Where the Binder came from</h2>
+<p class="kicker"><span class="pill">in the code</span> In PalmSource's own words, from the OpenBinder documentation (released 2005, MPL 1.1).</p>
+<blockquote>The Binder architecture was developed to address specific issues that were encountered
+while developing BeIA at Be, Inc and then Palm OS Cobalt at PalmSource, Inc.</blockquote>
+<p>The same documentation says the Binder "has in the past run on BeOS, Windows, and Palm OS
+Cobalt". The released source still has BeOS platform files (<code>LooperBeOS.cpp</code>,
+<code>Autobinder_BeOS_x86.cpp</code>). In Cobalt's own binder library, a <code>be:name</code> key
+survives.</p>
+
+<h2>3. BeOS R5, and the design that came next</h2>
+<p class="kicker">The class names stay familiar; the model underneath changes.</p>
+<table>
+  <tr><th>BeOS R5 (2000)</th><th>What Cobalt's framework has instead</th></tr>
+  <tr><td><code>BMessage</code>, <code>BLooper</code>, <code>BHandler</code></td>
+      <td>Typed values (<code>SValue</code>) and interfaces written in IDL and generated by
+      <code>pidgen</code>. Every object is a binder component that other processes can call:
+      <code>IView</code>, <code>IWindow</code>, <code>IMenu</code>, <code>IRender</code>. <span class="pill">in the code</span></td></tr>
+  <tr><td>No layout system: views placed by pixel coordinates</td>
+      <td>Constraint layout in the view class itself: <code>BViewLayout</code>,
+      <code>BViewGroup</code>, <code>BViewHVGroup</code>, with min, preferred and max sizes.
+      Its error messages talk about "the sum of children's requested min sizes in norms".
+      Haiku only gained a layout API years later. <span class="pill">in the code</span></td></tr>
+  <tr><td>The app_server draws for each view</td>
+      <td>Views draw into render streams (<code>IRender</code>) on a <code>BCanvas</code>, into
+      graphic planes (<code>IPlane</code>), using layout and drawing transactions
+      (<code>RequestTransaction</code>, <code>CommitTransaction</code>). A compositor
+      (<code>PicassoSurface</code>) puts them together. <span class="pill">in the code</span></td></tr>
+  <tr><td>One fixed look</td>
+      <td>Skinnable widgets: <code>BWidget</code> with <code>BWidgetSkin</code>, drawn from
+      nine-patch PNG atlases and named colours in a skin resource. <span class="pill">in the code</span></td></tr>
+  <tr><td><code>hey</code> and scripting suites</td>
+      <td>The Binder Shell scripts everything. Parts of the system are assembled by shell
+      scripts in ROM, e.g. <code>$[inspect /services/surface palmos.view.ISurface]</code>. <span class="pill">in the code</span></td></tr>
+  <tr><td>Apps and add-ons in folders</td>
+      <td>Packages with XML manifests, and a namespace of components and services
+      (<code>/services/…</code>, <code>/packages/bin/</code>). <span class="pill">in the code</span></td></tr>
+  <tr><td>—</td>
+      <td>Motion as part of the view layer: <code>IMotion</code>, <code>BMotion</code>,
+      <code>BMotionDelegate</code>. <span class="pill inf">reading</span>: by the names, animation.</td></tr>
+</table>
+
+<h2>4. The Palm part is a separate layer</h2>
+<p class="kicker"><span class="pill">in the code</span> Module and class names from the Cobalt 6.1 simulator (the OS built for x86).</p>
+<div class="stack">
+  <div class="layer palm"><b>Palm OS compatibility</b><span>UILib's forms, controls and fields;
+    <code>BLegacyView</code> (one per Palm form), <code>ILegacyEventQueue</code>,
+    <code>ILegacyRootConnection</code>; PACE, the 68k emulator for old apps</span></div>
+  <div class="layer be"><b>System elements</b><span>Window manager (<code>RootView</code>),
+    status bar with tray icons and slips (<code>IStatusBar</code>, <code>IStatusBarSlip</code>),
+    the input area (<code>VSPinlet</code>, ink views), the Launcher, attention manager</span></div>
+  <div class="layer be"><b>Widgets: libstudio</b><span><code>BWidget</code>, buttons, check boxes,
+    <code>BTabControl</code>, <code>BField</code>, <code>BScrollBar</code>, <code>BWidgetSkin</code></span></div>
+  <div class="layer be deep"><b>Views and rendering: libinterface</b><span><code>BView</code> →
+    <code>BViewLayout</code>, layout groups, <code>BWindow</code>, <code>BMenu</code>,
+    <code>BCanvas</code>, fonts (bitmap and Agfa UFST engines), compositor</span></div>
+  <div class="layer be deep"><b>Binder: libbinder</b><span>Components, <code>SValue</code>,
+    processes and IPC, packages, the shell</span></div>
+  <div class="layer kernel"><b>Kernel</b><span>Cobalt's kernel, with multitasking and memory protection</span></div>
+</div>
+<p><span class="pill inf">reading</span> Everything above the kernel and below the dashed box
+is a GUI framework in Be's style that doesn't depend on Palm OS. Palm OS is one client on top
+of it.</p>
+
+<h2>5. What it looks like</h2>
+<p class="kicker">The real ROM running in an emulator, at the device's 320×480 resolution. The framework shows through the Palm skin.</p>
+<div class="gallery">
+  <figure><img src="img/14-launcher-main.png" width="320" height="480" alt="The Cobalt Launcher with app icons, a dark title tab and the status bar at the bottom">
+    <figcaption><b>Launcher.</b> The dark title tab and the status bar along the bottom, with the input area closed.</figcaption></figure>
+  <figure><img src="img/49-datebook-details-options-tab.png" width="320" height="480" alt="A Date Book event dialog with Event Information and Options tabs, check boxes and rounded buttons">
+    <figcaption><b>Tabs and skinned controls.</b> A tab control, check boxes and nine-patch buttons drawn from the skin.</figcaption></figure>
+  <figure><img src="img/30-status-volume-popup.png" width="320" height="480" alt="A Volume slip sliding up from the status bar with a slider and a Mute check box">
+    <figcaption><b>A status-bar slip.</b> Tray icons open slips (<code>IStatusBarSlip</code>) over any app.</figcaption></figure>
+  <figure><img src="img/68-status-home-recent-apps.png" width="320" height="480" alt="A recent-apps list opening from the home icon">
+    <figcaption><b>Recent apps</b>, from a long press on the home icon.</figcaption></figure>
+  <figure><img src="img/36-dia-keyboard-abc.png" width="320" height="480" alt="The on-screen keyboard in the dynamic input area under the Find dialog">
+    <figcaption><b>The input area</b> as a keyboard: a pinlet component that can be swapped for Graffiti 2.</figcaption></figure>
+  <figure><img src="img/82-prefs-statusbar.png" width="320" height="480" alt="Status Bar preferences offering Left Side or Right Side orientation">
+    <figcaption><b>Status bar orientation</b>: a choice of side for landscape.</figcaption></figure>
+  <figure class="wide"><img src="img/57-memopad-landscape.png" width="480" height="320" alt="Memo Pad in landscape, with the status bar moved to the right edge">
+    <figcaption><b>Landscape.</b> The screen rotates, the status bar moves to the side and the app's form is laid out again. Each form carries min, preferred and max sizes for this. <span class="pill">in the code</span></figcaption></figure>
+</div>
+
+<h2>6. Where it went next</h2>
+<p class="kicker"><span class="pill inf">reading</span> Background, from the public record rather than this code.</p>
+<p>Cobalt never shipped. In 2005 PalmSource released the Binder as OpenBinder, and several people
+from the credits list moved to Android. There, a Binder became Android's interprocess
+communication, still at the centre of every Android phone, and Android's compositor came from
+the same circle of engineers. So part of the answer to "what would BeOS have become" runs on
+billions of phones. The GUI framework in sections 3 and 4, with its views, layout, skins and
+Be-style class names, was never released, and only survives in Cobalt's ROMs.</p>
+
+<p class="note"><b>How this was found.</b> A Tungsten T|T3 ROM image of Palm OS Cobalt 6.1.0r21
+(October 2004), run in the open-source <a href="https://github.com/uARM-Palm/uARM">uARM</a>
+emulator for the screenshots, and the Palm OS Cobalt 6.1 Simulator's DLLs (the same OS built for
+x86) decompiled with Ghidra. This page quotes strings and names only. It contains no ROM data,
+decompiled code or SDK files. Part of a personal project to port the Cobalt UI natively to
+Renku OS.<br><br>
+Palm OS and Cobalt are trademarks of their owners; BeOS and BeIA were products of Be, Inc. This
+page isn't affiliated with or endorsed by PalmSource, ACCESS, Palm, Be or Google. Screenshots
+are shown for commentary and history.</p>
+
+</main>
+</body>
+</html>
