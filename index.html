@@ -191,7 +191,23 @@ of it.</p>
     <figcaption><b>Landscape.</b> The screen rotates, the status bar moves to the side and the app's form is laid out again. Each form carries min, preferred and max sizes for this. <span class="pill">in the code</span></figcaption></figure>
 </div>
 
-<h2>6. Where it went next</h2>
+<h2>6. Booting it without the Palm layer</h2>
+<p class="kicker"><span class="pill">in the code</span> The system is started by a Binder Shell script, and the Palm layer is just one step in it.</p>
+<p>Cobalt boots by running a plain-text shell script from ROM. It starts the input server and
+the window manager, then adds views to the screen with commands like
+<code>invoke $window_manager AddView …</code>. On a 640-pixel-wide screen, as in PalmSource's
+simulator, it also opens a <b>Binder Shell terminal</b> as a 320-pixel panel beside the
+device screen ("Only run it if there is space on the screen", says the script). The Palm
+application layer is a single line further down that starts <code>AppMgrUI</code>.</p>
+<p>So we made a patched copy of the ROM. Its boot script skips that line and opens the terminal
+instead, at full screen on the T3's 320×480 display, and it boots in the emulator. No Palm app
+starts: you get the window manager, the Binder and a shell.</p>
+<div class="gallery">
+  <figure><img src="img/binder-shell-terminal.png" width="320" height="480" alt="A black terminal screen: Welcome to Palm OS 6.1-RELEASE on DEVICE_ARM. Type 'help' to get started.">
+    <figcaption><b>The Binder Shell</b> on the emulated Tungsten T3, with the Palm layer skipped: <code>palmos.tools.BinderShell.TerminalView</code>, added to the window manager by our own lines in the boot script.</figcaption></figure>
+</div>
+
+<h2>7. Where it went next</h2>
 <p class="kicker"><span class="pill inf">reading</span> Background, from the public record rather than this code.</p>
 <p>Cobalt never shipped. In 2005 PalmSource released the Binder as OpenBinder, and several people
 from the credits list moved to Android. There, a Binder became Android's interprocess
@@ -203,7 +219,7 @@ Be-style class names, was never released, and only survives in Cobalt's ROMs.</p
 <p class="note"><b>How this was found.</b> A Tungsten T|T3 ROM image of Palm OS Cobalt 6.1.0r21
 (October 2004), run in the open-source <a href="https://github.com/uARM-Palm/uARM">uARM</a>
 emulator for the screenshots, and the Palm OS Cobalt 6.1 Simulator's DLLs (the same OS built for
-x86) decompiled with Ghidra. This page quotes strings and names only. It contains no ROM data,
+x86) decompiled with Ghidra. The Palm-free boot used a patched copy of the ROM made locally (the patch tool rewrites one script resource at the same length). This page quotes strings and names only. It contains no ROM data,
 decompiled code or SDK files. Part of a personal project to port the Cobalt UI natively to
 Renku OS.<br><br>
 Palm OS and Cobalt are trademarks of their owners; BeOS and BeIA were products of Be, Inc. This
